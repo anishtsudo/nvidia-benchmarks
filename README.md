@@ -168,6 +168,3 @@ python3 scripts/metal_benchmark.py                       # check correctness
 python3 scripts/metal_benchmark.py --out results/my-run  # benchmark
 ```
 
-## Credits
-
-The CUDA kernels, notes and RTX A5000 results are by Md Zesun Ahmed Mia, from [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization). The Metal version was added in this repository.
