@@ -63,3 +63,15 @@ help:
 	@echo "                Set with: make ARCH=sm_86"
 
 .PHONY: all clean run_naive help
+
+# Apple GPU (Metal) comparison. Needs macOS with the Xcode command line tools, not CUDA.
+METAL_FLAGS = -O3 -std=c++17 -fobjc-arc -Wall -Wextra
+METAL_LIBS = -framework Foundation -framework Metal -framework MetalPerformanceShaders
+
+$(BUILD_DIR)/03_metal_gemm: $(SRC_DIR)/03_metal_gemm.mm | $(BUILD_DIR)
+	clang++ $(METAL_FLAGS) $< -o $@ $(METAL_LIBS)
+	@echo "Built: $@"
+
+metal: $(BUILD_DIR)/03_metal_gemm
+
+.PHONY: metal

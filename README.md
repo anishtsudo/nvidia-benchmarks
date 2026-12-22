@@ -157,3 +157,17 @@ After inspecting the checked comparison, further study can:
 **Performance much lower than expected?**
 - This is intentional! The naive version is the baseline
 - We'll optimize in subsequent lessons
+
+## Apple GPU (Metal) version
+
+The same kernels also run on Apple GPUs, so you can try them on a Mac without CUDA. On an M4 at 1024³, register tiling was 3.5× faster than naive. See the [results and method](results/2026-12-22-apple-m4/README.md).
+
+```bash
+make metal
+python3 scripts/metal_benchmark.py                       # check correctness
+python3 scripts/metal_benchmark.py --out results/my-run  # benchmark
+```
+
+## Credits
+
+The CUDA kernels, notes and RTX A5000 results are by Md Zesun Ahmed Mia, from [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization). The Metal version was added in this repository.
