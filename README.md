@@ -16,9 +16,6 @@ Compare checked FP32 GEMM kernels with strict FP32 cuBLAS.
 
 **Start here:** [Register tiling experiment](results/2026-12-22-rtx-a5000/README.md).
 
-**Related projects:** [kernel-forge](https://github.com/zesun33/kernel-forge), [cuda-memory-benchmark](https://github.com/zesun33/cuda-memory-benchmark).
-
-[Choose another project](https://github.com/zesun33/personal-projects/blob/main/GETTING_STARTED.md).
 <!-- END GENERATED PROJECT GUIDE -->
 
 ## Register tiling experiment
