@@ -47,6 +47,38 @@ __global__ void tiled(int m, int n, int k, const float* a, const float* b, float
     if (row < m && col < n) c[size_t(row) * n + col] = sum;
 }
 
+// Each 16 x 16 block covers a 64 x 64 region. Four rows and four
+// columns per thread reuse each shared-memory load across four FMAs.
+__global__ void register4(int m, int n, int k, const float* a, const float* b, float* c) {
+    __shared__ float left[64][16], right[16][64];
+    const int x = threadIdx.x, y = threadIdx.y;
+    const int row = blockIdx.y * 64 + y, col = blockIdx.x * 64 + x;
+    float sums[4][4] = {};
+    for (int base = 0; base < k; base += 16) {
+        #pragma unroll
+        for (int i = 0; i < 4; ++i) {
+            int r = row + i*16, s = col + i*16;
+            left[y+i*16][x] = r < m && base+x < k ? a[size_t(r)*k+base+x] : 0;
+            right[y][x+i*16] = base+y < k && s < n ? b[size_t(base+y)*n+s] : 0;
+        }
+        __syncthreads();
+        #pragma unroll
+        for (int t = 0; t < 16; ++t) {
+            #pragma unroll
+            for (int i = 0; i < 4; ++i) {
+                #pragma unroll
+                for (int j = 0; j < 4; ++j)
+                    sums[i][j] = fmaf(left[y+i*16][t], right[t][x+j*16], sums[i][j]);
+            }
+        }
+        __syncthreads();
+    }
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 4; ++j)
+            if (row+i*16 < m && col+j*16 < n)
+                c[size_t(row+i*16)*n+col+j*16] = sums[i][j];
+}
+
 void fill(std::vector<float>& values, uint32_t& state) {
     for (float& value : values) {
         state = 1664525u * state + 1013904223u;
@@ -121,6 +153,7 @@ int main(int argc, char** argv) {
             {"naive", [&]() { naive<<<grid16, block16>>>(m, n, k, da, db, dc); }},
             {"tiled16", [&]() { tiled<16><<<grid16, block16>>>(m, n, k, da, db, dc); }},
             {"tiled32", [&]() { tiled<32><<<grid32, block32>>>(m, n, k, da, db, dc); }},
+            {"register4", [&]() { register4<<<dim3((n+63)/64,(m+63)/64), block16>>>(m,n,k,da,db,dc); }},
             {"cublas_fp32", blas},
         };
         cudaEvent_t start, stop;

@@ -10,10 +10,10 @@ for dims in cases:
     result = subprocess.run(['./build/02_gemm_comparison', *map(str, dims), '3', '1'],
                             text=True, capture_output=True, check=True, timeout=120)
     data = json.loads(result.stdout)
-    assert {r['kernel'] for r in data['results']} == {'naive', 'tiled16', 'tiled32', 'cublas_fp32'}
+    assert {r['kernel'] for r in data['results']} == {'naive', 'tiled16', 'tiled32', 'register4', 'cublas_fp32'}
     assert all(r['valid'] and r['max_scaled_error'] <= 1 for r in data['results'])
     assert data['cpu_max_scaled_error'] <= 1
-    print(f'PASS: {dims}, all four implementations; CPU samples={data["cpu_reference_samples"]}')
+    print(f'PASS: {dims}, all five implementations; CPU samples={data["cpu_reference_samples"]}')
 for arguments in [['0','1','1'], ['-1','3','4'], ['1','1','1','0'], ['bad','2','3']]:
     result = subprocess.run(['./build/02_gemm_comparison', *arguments], capture_output=True)
     assert result.returncode != 0

@@ -1,0 +1,7 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+34.1,32879870,26,1264610.4,1264501.0,1262949,1266533,963.7,"naive(int, int, int, const float *, const float *, float *)"
+28.3,27236203,26,1047546.3,1047332.0,1043684,1054693,2401.1,"void tiled<(int)32>(int, int, int, const float *, const float *, float *)"
+26.3,25372386,26,975861.0,975828.0,975011,977860,580.0,"void tiled<(int)16>(int, int, int, const float *, const float *, float *)"
+7.1,6851898,26,263534.5,263425.0,261953,266465,943.4,"register4(int, int, int, const float *, const float *, float *)"
+4.1,3957872,27,146587.9,146304.0,144832,150177,1215.7,ampere_sgemm_64x64_nn
+

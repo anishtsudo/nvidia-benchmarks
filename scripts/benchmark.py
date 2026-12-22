@@ -41,10 +41,12 @@ def report(data, directory):
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(figsize=(10, 5))
     shapes = list(dict.fromkeys(row['shape'] for row in rows))
-    for index, kernel in enumerate(['naive', 'tiled16', 'tiled32', 'cublas_fp32']):
+    kernels = list(dict.fromkeys(row['kernel'] for row in rows))
+    width = 0.85 / len(kernels)
+    for index, kernel in enumerate(kernels):
         values = [next(row['gflops'] for row in rows if row['shape'] == size and row['kernel'] == kernel)
                   for size in shapes]
-        ax.bar([i + (index - 1.5) * 0.2 for i in range(len(shapes))], values, width=0.2, label=kernel)
+        ax.bar([i + (index - (len(kernels)-1)/2) * width for i in range(len(shapes))], values, width=width, label=kernel)
     ax.set_xticks(range(len(shapes)), shapes, rotation=20)
     ax.set_ylabel('GFLOP/s (median CUDA-event latency)')
     ax.set_title(f"FP32 GEMM on {data['cases'][0]['gpu']}\nTF32 disabled; kernel time excludes allocation and transfers")
@@ -86,7 +88,9 @@ def main():
                 'cuda_visible_devices': os.environ.get('CUDA_VISIBLE_DEVICES'),
                 'timing_scope': 'CUDA events; allocation, CPU validation, and host transfers excluded',
                 'cases': []}
-        smi = subprocess.run(['nvidia-smi', '--query-gpu=index,uuid,name,memory.used,utilization.gpu',
+        selection = os.environ.get('CUDA_VISIBLE_DEVICES')
+        filters = ['-i',selection] if selection else []
+        smi = subprocess.run(['nvidia-smi', *filters, '--query-gpu=index,uuid,name,memory.used,utilization.gpu',
                               '--format=csv,noheader'], capture_output=True, text=True)
         data['host_gpu_snapshot'] = smi.stdout.strip() if smi.returncode == 0 else smi.stderr.strip()
         for dims in args.sizes:
@@ -95,9 +99,9 @@ def main():
             if result.returncode:
                 raise RuntimeError(result.stderr)
             case = json.loads(result.stdout)
-            assert len(case['results']) == 4 and all(row['valid'] for row in case['results'])
+            assert len(case['results']) == 5 and all(row['valid'] for row in case['results'])
             data['cases'].append(case)
-            print(f"{dims}: all four implementations passed", flush=True)
+            print(f"{dims}: all five implementations passed", flush=True)
         (args.out / 'results.json').write_text(json.dumps(data, indent=2) + '\n')
     rows = report(data, args.out)
     for row in rows:

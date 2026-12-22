@@ -4,22 +4,26 @@
 
 ## Purpose and first steps
 
-Compare correctness and measured FP32 throughput across naive, tiled, and cuBLAS GEMM.
+Compare checked FP32 GEMM kernels with strict FP32 cuBLAS.
 
 **Who it is for:** Learners and GPU engineers comparing matrix-multiplication implementations.
 
 **First task:** Read the recorded comparison, then run the checked GEMM executable on your own selected GPU.
 
-**What to expect:** Correctness checks plus latency/throughput comparisons for naive GEMM, shared-memory tiles, and strict FP32 cuBLAS.
+**What to expect:** Shape-specific results for naive, shared and register tiling and strict FP32 cuBLAS.
 
-**Current scope:** Implemented CUDA comparison with recorded RTX A5000 measurements. Speedups depend on shape and hardware; later optimizations remain future work.
+**Current scope:** RTX A5000 CUDA events and kernel traces cover five implementations. The 4×4 register tile reached 8.10 TFLOP/s at 1024³ and lost to naive at 128³.
 
-**Start here:** [Benchmark method and limitations](BENCHMARKS.md).
+**Start here:** [Register tiling experiment](results/2026-12-22-rtx-a5000/README.md).
 
 **Related projects:** [kernel-forge](https://github.com/zesun33/kernel-forge), [cuda-memory-benchmark](https://github.com/zesun33/cuda-memory-benchmark).
 
 [Choose another project](https://github.com/zesun33/personal-projects/blob/main/GETTING_STARTED.md).
 <!-- END GENERATED PROJECT GUIDE -->
+
+## Register tiling experiment
+
+[Five-kernel comparison and profiler results](results/2026-12-22-rtx-a5000/README.md) cover the new register4 kernel. The original four-kernel result below is retained for comparison.
 
 A reproducible row-major FP32 comparison: naive GEMM, 16×16 and 32×32 shared-memory tiles, and cuBLAS SGEMM with TF32/Tensor Core math disabled.
 
